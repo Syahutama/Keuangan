@@ -1,0 +1,396 @@
+<!DOCTYPE html><html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F172A">
+  <title>Gatha Finance</title>  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app">  <aside class="sidebar">
+    <div class="brand">Gatha<span>.</span>Finance</div><div class="nav-label">MENU UTAMA</div>
+<nav class="nav">
+  <button class="active" data-page="dashboard"><span>▦</span>Dashboard</button>
+  <button data-page="transactions"><span>↕</span>Transaksi</button>
+  <button data-page="analytics"><span>◫</span>Analitik</button>
+  <button data-page="budget"><span>▤</span>Anggaran</button>
+</nav>
+
+<div class="sidebar-bottom">
+  <div class="nav-label">PREFERENSI</div>
+  <nav class="nav">
+    <button data-page="reports"><span>▧</span>Laporan</button>
+    <button data-page="settings"><span>⚙</span>Pengaturan</button>
+    <button data-page="profile"><span>◎</span>Profil</button>
+    <button id="themeSide"><span>◐</span>Ganti Tema</button>
+  </nav>
+
+  <div class="profile-mini">
+    <div class="avatar">G</div>
+    <div>
+      <strong id="sidebarName">Gatha</strong>
+      <small>Personal Driver</small>
+    </div>
+  </div>
+</div>
+
+  </aside>  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        <p class="page-subtitle" id="pageSubtitle">Ringkasan keuangan perjalananmu.</p>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeBtn" aria-label="Ganti tema">◐</button>
+        <button class="primary-btn" id="addBtn">+ Transaksi</button>
+      </div>
+    </header><!-- DASHBOARD -->
+<section class="section active" id="dashboard">
+  <div class="grid dashboard-stats">
+    <div class="card">
+      <div class="stat-label">PEMASUKAN HARI INI</div>
+      <div class="stat-value positive" id="todayIncome">Rp0</div>
+      <div class="stat-foot">Pendapatan hari ini</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">TOTAL PEMASUKAN</div>
+      <div class="stat-value positive" id="income">Rp0</div>
+      <div class="stat-foot">Seluruh pemasukan</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">TOTAL PENGELUARAN</div>
+      <div class="stat-value negative" id="expense">Rp0</div>
+      <div class="stat-foot">Seluruh pengeluaran</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">PENDAPATAN BERSIH</div>
+      <div class="stat-value" id="balance">Rp0</div>
+      <div class="stat-foot">Pemasukan dikurangi pengeluaran</div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="card">
+      <div class="card-heading">
+        <h3>Arus Keuangan</h3>
+        <span>6 bulan terakhir</span>
+      </div>
+      <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-heading">
+        <h3>Pemasukan per Platform</h3>
+        <span>Keseluruhan</span>
+      </div>
+      <div class="category-list" id="sourceSummary"></div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid secondary-dashboard">
+    <div class="card">
+      <div class="card-heading">
+        <h3>Pengeluaran Terbesar</h3>
+        <span>Berdasarkan kategori</span>
+      </div>
+      <div class="category-list" id="categorySummary"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-heading">
+        <h3>Ringkasan Hari Ini</h3>
+        <span id="todayLabel">Hari ini</span>
+      </div>
+      <div class="daily-summary">
+        <div><span>Pemasukan</span><strong class="positive" id="dailyIncome">Rp0</strong></div>
+        <div><span>Pengeluaran</span><strong class="negative" id="dailyExpense">Rp0</strong></div>
+        <div><span>Bersih</span><strong id="dailyNet">Rp0</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <div class="card-heading">
+      <h3>Transaksi Terbaru</h3>
+      <span>Aktivitas terakhir</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>TRANSAKSI</th>
+            <th>SUMBER / KATEGORI</th>
+            <th>TANGGAL</th>
+            <th>NOMINAL</th>
+          </tr>
+        </thead>
+        <tbody id="recentTable"></tbody>
+      </table>
+    </div>
+    <div id="recentEmpty" class="empty">Belum ada transaksi.</div>
+  </div>
+</section>
+
+<!-- TRANSAKSI -->
+<section class="section" id="transactions">
+  <div class="page-section-header">
+    <h2>Semua Transaksi</h2>
+    <button class="primary-btn" onclick="openModal()">+ Tambah</button>
+  </div>
+
+  <div class="filters">
+    <input class="field" id="search" placeholder="Cari transaksi...">
+    <select class="field" id="filterType">
+      <option value="all">Semua jenis</option>
+      <option value="income">Pemasukan</option>
+      <option value="expense">Pengeluaran</option>
+    </select>
+    <input class="field" id="filterDate" type="date" aria-label="Filter tanggal">
+  </div>
+  <div class="transaction-list" id="transactionList"></div>
+</section>
+
+<!-- ANALITIK -->
+<section class="section" id="analytics">
+  <div class="grid analytics-stats">
+    <div class="card">
+      <div class="stat-label">JUMLAH TRANSAKSI</div>
+      <div class="stat-value" id="countStat">0</div>
+      <div class="stat-foot">Semua aktivitas</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">RATA-RATA PENGELUARAN</div>
+      <div class="stat-value" id="averageStat">Rp0</div>
+      <div class="stat-foot">Per transaksi pengeluaran</div>
+    </div>
+  </div>
+
+  <div class="card chart-card">
+    <div class="card-heading">
+      <h3>Analisis Pengeluaran</h3>
+      <span>Berdasarkan kategori</span>
+    </div>
+    <div class="chart-wrap"><canvas id="analyticsChart"></canvas></div>
+  </div>
+
+  <div class="card chart-card">
+    <div class="card-heading">
+      <h3>Perbandingan Pemasukan</h3>
+      <span>Berdasarkan platform</span>
+    </div>
+    <div class="chart-wrap"><canvas id="sourceChart"></canvas></div>
+  </div>
+</section>
+
+<!-- ANGGARAN -->
+<section class="section" id="budget">
+  <div class="page-section-header">
+    <h2>Anggaran Bulanan</h2>
+    <button class="primary-btn" onclick="openBudgetModal()">+ Anggaran</button>
+  </div>
+  <p class="section-description">Atur batas pengeluaran untuk membantu mengontrol biaya operasional mobil.</p>
+  <div class="budget-list" id="budgetList"></div>
+</section>
+
+<!-- LAPORAN -->
+<section class="section" id="reports">
+  <div class="card">
+    <div class="card-heading">
+      <h3>Rekap Keuangan</h3>
+      <span>Pilih periode laporan</span>
+    </div>
+
+    <div class="report-controls">
+      <select class="field" id="reportPeriod">
+        <option value="daily">Harian</option>
+        <option value="monthly" selected>Bulanan</option>
+        <option value="all">Keseluruhan</option>
+      </select>
+      <input class="field" type="date" id="reportDate">
+      <input class="field" type="month" id="reportMonth">
+    </div>
+
+    <div class="grid report-stats">
+      <div>
+        <div class="stat-label">PEMASUKAN</div>
+        <div class="stat-value positive" id="reportIncome">Rp0</div>
+      </div>
+      <div>
+        <div class="stat-label">PENGELUARAN</div>
+        <div class="stat-value negative" id="reportExpense">Rp0</div>
+      </div>
+      <div>
+        <div class="stat-label">PENDAPATAN BERSIH</div>
+        <div class="stat-value" id="reportNet">Rp0</div>
+      </div>
+      <div>
+        <div class="stat-label">TRANSAKSI</div>
+        <div class="stat-value" id="reportCount">0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid report-grid">
+    <div class="card">
+      <div class="card-heading">
+        <h3>Pemasukan per Platform</h3>
+        <span>Sesuai periode</span>
+      </div>
+      <div class="category-list" id="reportSources"></div>
+    </div>
+    <div class="card">
+      <div class="card-heading">
+        <h3>Pengeluaran per Kategori</h3>
+        <span>Sesuai periode</span>
+      </div>
+      <div class="category-list" id="reportCategories"></div>
+    </div>
+  </div>
+
+  <div class="card chart-card">
+    <div class="card-heading">
+      <h3>Komposisi Keuangan</h3>
+      <span>Pemasukan dan pengeluaran</span>
+    </div>
+    <div class="chart-wrap"><canvas id="reportChart"></canvas></div>
+  </div>
+</section>
+
+<!-- PENGATURAN -->
+<section class="section" id="settings">
+  <div class="settings-intro">
+    <h2>Pengaturan Data</h2>
+    <p>Kelola sumber pemasukan dan kategori pengeluaran yang digunakan saat mencatat transaksi.</p>
+  </div>
+
+  <div class="card settings-card">
+    <div class="card-heading">
+      <div>
+        <h3>Sumber Pemasukan</h3>
+        <span>Platform atau sumber pekerjaan</span>
+      </div>
+      <button class="primary-btn small-btn" onclick="openOptionModal('income')">+ Tambah</button>
+    </div>
+    <div class="settings-list" id="incomeOptions"></div>
+  </div>
+
+  <div class="card settings-card">
+    <div class="card-heading">
+      <div>
+        <h3>Kategori Pengeluaran</h3>
+        <span>Biaya operasional dan kebutuhan lainnya</span>
+      </div>
+      <button class="primary-btn small-btn" onclick="openOptionModal('expense')">+ Tambah</button>
+    </div>
+    <div class="settings-list" id="expenseOptions"></div>
+  </div>
+
+  <div class="card data-info">
+    <h3>Penyimpanan Data</h3>
+    <p>Data transaksi dan pengaturan tersimpan di browser perangkat ini. Data tidak otomatis tersinkron ke perangkat lain.</p>
+  </div>
+</section>
+
+<!-- PROFIL -->
+<section class="section" id="profile">
+  <div class="card">
+    <div class="card-heading">
+      <h3>Profil Pengguna</h3>
+      <span>Akun pribadi</span>
+    </div>
+    <div class="form-group">
+      <label>Nama pengguna</label>
+      <input class="field" id="username" placeholder="Nama pengguna">
+    </div>
+    <button class="primary-btn" id="saveProfile">Simpan Profil</button>
+    <p class="profile-note">Profil ini hanya digunakan sebagai identitas pada aplikasi.</p>
+  </div>
+</section>
+
+  </main>
+</div><!-- MOBILE NAVIGATION --><nav class="mobile-nav">
+  <button class="active" data-page="dashboard"><span>▦</span>Home</button>
+  <button data-page="transactions"><span>↕</span>Transaksi</button>
+  <button data-page="analytics"><span>◫</span>Analitik</button>
+  <button data-page="reports"><span>▧</span>Laporan</button>
+  <button data-page="settings"><span>⚙</span>Setelan</button>
+</nav><!-- MODAL TRANSAKSI --><div class="modal-backdrop" id="transactionModal">
+  <div class="modal">
+    <h3 id="transactionModalTitle">Tambah Transaksi</h3>
+    <form id="transactionForm">
+      <div class="form-group">
+        <label>Jenis transaksi</label>
+        <select id="txType">
+          <option value="income">Pemasukan</option>
+          <option value="expense">Pengeluaran</option>
+        </select>
+      </div>  <div class="form-group">
+    <label id="txCategoryLabel">Sumber pemasukan</label>
+    <select id="txCategory" required></select>
+  </div>
+
+  <div class="form-group">
+    <label>Nama / keterangan</label>
+    <input id="txName" required placeholder="Contoh: Antar penumpang">
+  </div>
+
+  <div class="form-group">
+    <label>Nominal (Rupiah)</label>
+    <input id="txAmount" type="number" min="1" step="1" required placeholder="50000">
+  </div>
+
+  <div class="form-group">
+    <label>Tanggal</label>
+    <input id="txDate" type="date" required>
+  </div>
+
+  <div class="form-group">
+    <label>Catatan (opsional)</label>
+    <input id="txNote" placeholder="Contoh: Perjalanan luar kota">
+  </div>
+
+  <div class="modal-actions">
+    <button type="button" class="secondary-btn" onclick="closeModal()">Batal</button>
+    <button type="submit" class="primary-btn">Simpan</button>
+  </div>
+</form>
+
+  </div>
+</div><!-- MODAL ANGGARAN --><div class="modal-backdrop" id="budgetModal">
+  <div class="modal">
+    <h3>Tambah Anggaran</h3>
+    <form id="budgetForm">
+      <div class="form-group">
+        <label>Kategori</label>
+        <select id="budgetName" required></select>
+      </div>
+      <div class="form-group">
+        <label>Batas anggaran (Rp)</label>
+        <input id="budgetAmount" type="number" min="1" required placeholder="500000">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" onclick="closeBudgetModal()">Batal</button>
+        <button class="primary-btn">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div><!-- MODAL KELOLA SUMBER / KATEGORI --><div class="modal-backdrop" id="optionModal">
+  <div class="modal">
+    <h3 id="optionModalTitle">Tambah Data</h3>
+    <form id="optionForm">
+      <div class="form-group">
+        <label id="optionNameLabel">Nama</label>
+        <input id="optionName" required maxlength="40" placeholder="Masukkan nama">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" onclick="closeOptionModal()">Batal</button>
+        <button class="primary-btn">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div><div class="toast" id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
